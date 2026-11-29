@@ -46,13 +46,14 @@ platform :ios do
     end
   end
 
-  desc "Submit an already uploaded TestFlight build for App Store review (no rebuild). Options: version, build_number"
+  desc "Submit an already uploaded TestFlight build for App Store review (no rebuild). Options: version, build_number, auto_release (true = go live to 100% as soon as Apple approves)"
   lane :promote do |options|
     api_key
     version = options[:version] || get_version_number(xcodeproj: "AmigoSecreto.xcodeproj", target: "AmigoSecreto")
     build_number = options[:build_number] || latest_testflight_build_number(version: version).to_s
     notes = ENV["RELEASE_NOTES"].to_s.strip
     notes = "Novo visual, sorteio animado e seus grupos salvos." if notes.empty?
+    auto_release = options[:auto_release].to_s == "true" || ENV["AUTO_RELEASE"] == "true"
     deliver(
       app_version: version,
       build_number: build_number,
@@ -60,14 +61,17 @@ platform :ios do
       skip_screenshots: true,
       skip_metadata: false,
       metadata_path: "fastlane/metadata",
-      release_notes: { "default" => notes },
+      # The listing has these locales; add more here when the store page gets them.
+      release_notes: (ENV["STORE_LOCALES"] || "pt-BR").split(",").to_h { |locale| [locale.strip, notes] },
+      app_rating_config_path: "fastlane/age_rating.json",
       submit_for_review: true,
-      automatic_release: false,
+      automatic_release: auto_release,
+      phased_release: false,
       force: true,
       run_precheck_before_submit: false,
       submission_information: { add_id_info_uses_idfa: false, export_compliance_uses_encryption: false }
     )
-    UI.success("Submitted #{version} (#{build_number}) for App Store review; release it manually once approved")
+    UI.success("Submitted #{version} (#{build_number}) for App Store review; " + (auto_release ? "goes live to 100% when approved" : "release it manually once approved"))
   end
 
   private_lane :build do
