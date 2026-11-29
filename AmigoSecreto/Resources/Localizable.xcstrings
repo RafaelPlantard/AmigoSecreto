@@ -111,6 +111,16 @@
         }
       }
     },
+    "Adicionar assim mesmo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add anyway"
+          }
+        }
+      }
+    },
     "Adicionar participante": {
       "localizations": {
         "en": {
@@ -231,12 +241,12 @@
         }
       }
     },
-    "Crie um grupo e adicione os nomes de quem vai participar da troca de presentes.": {
+    "Crie um grupo para sortear a ordem da troca de presentes.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create a group and add everyone taking part in the gift exchange."
+            "value": "Create a group to draw the gift exchange order."
           }
         }
       }
@@ -291,12 +301,22 @@
         }
       }
     },
-    "Já existe alguém chamado %@. Que tal um apelido?": {
+    "Já estavam no grupo: %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There is already someone called %@. How about a nickname?"
+            "value": "Already in the group: %@"
+          }
+        }
+      }
+    },
+    "Já tem alguém chamado %@. Como vocês chamam essa outra pessoa?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is already someone called %@. What do you call this other person?"
           }
         }
       }
@@ -401,7 +421,37 @@
         }
       }
     },
+    "Pronto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Quem começa a troca:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who starts the exchange:"
+          }
+        }
+      }
+    },
     "Quem começa?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who goes first?"
+          }
+        }
+      }
+    },
+    "Quem vai primeiro?": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -417,16 +467,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restart the draw to edit names."
-          }
-        }
-      }
-    },
-    "Recomeçar": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restart"
           }
         }
       }
@@ -527,16 +567,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Time to exchange gifts!"
-          }
-        }
-      }
-    },
-    "Vamos sortear?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ready to draw?"
           }
         }
       }

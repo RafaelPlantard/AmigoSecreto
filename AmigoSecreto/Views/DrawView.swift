@@ -13,15 +13,24 @@ struct DrawView: View {
     @State private var showConfetti = false
     @State private var confirmRestart = false
     @State private var spinTask: Task<Void, Never>?
+    @State private var revealLastOnTag = false
 
     private var total: Int { group.participants.count }
     private var current: Participant? { group.drawnParticipants.last }
+    /// Draw count as the family sees it: the pick behind the roulette isn't revealed yet.
+    private var visibleDrawn: Int { isSpinning && !revealLastOnTag ? group.drawnCount - 1 : group.drawnCount }
+    private var showsFinished: Bool { group.isDrawFinished && !isSpinning }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
                 header
-                stage
+                if showsFinished {
+                    finishedCard
+                        .transition(.scale(scale: 0.95).combined(with: .opacity))
+                } else {
+                    stage
+                }
                 order
             }
             .padding(.horizontal, Theme.margin)
@@ -42,11 +51,15 @@ struct DrawView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { actionBar }
-        .overlay {
+        .overlay(alignment: .top) {
             if showConfetti && !reduceMotion {
-                ConfettiView().ignoresSafeArea()
+                // Kept to the top of the screen so it never covers the buttons.
+                ConfettiView()
+                    .frame(height: 420)
+                    .ignoresSafeArea()
             }
         }
+        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: showsFinished)
         .confirmationDialog("Apagar a ordem e manter os participantes?", isPresented: $confirmRestart, titleVisibility: .visible) {
             Button("Recomeçar sorteio", role: .destructive, action: restart)
         }
@@ -62,19 +75,16 @@ struct DrawView: View {
 
     private var header: some View {
         VStack(spacing: 10) {
-            Text(group.isDrawFinished ? "Tudo pronto para a troca!" : "Ordem da troca de presentes")
+            Text(showsFinished ? "Tudo pronto para a troca!" : "Ordem da troca de presentes")
                 .font(.title2.weight(.bold))
                 .fontDesign(.rounded)
                 .foregroundStyle(Theme.pine)
                 .multilineTextAlignment(.center)
                 .contentTransition(.opacity)
-            ProgressDots(total: total, drawn: group.drawnCount)
-            Text("\(group.drawnCount) de \(total) nomes sorteados")
-                .font(.subheadline.weight(.medium))
-                .monospacedDigit()
-                .foregroundStyle(Theme.inkSoft)
+            ProgressDots(total: total, drawn: visibleDrawn)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(visibleDrawn) de \(total) nomes sorteados"))
     }
 
     // MARK: Stage
@@ -112,7 +122,7 @@ struct DrawView: View {
     }
 
     @ViewBuilder private var stageContent: some View {
-        if let rouletteName, isSpinning {
+        if let rouletteName, isSpinning, !revealLastOnTag {
             VStack(spacing: 12) {
                 Text("Sorteando…")
                     .font(.headline)
@@ -166,6 +176,33 @@ struct DrawView: View {
         return Text("Quem começa?")
     }
 
+    // MARK: Finished
+
+    private var finishedCard: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "party.popper.fill")
+                .font(.system(size: 40, weight: .semibold))
+                .foregroundStyle(Theme.brandRed)
+                .symbolEffect(.bounce, value: showsFinished)
+            if let first = group.drawnParticipants.first {
+                Text("Quem começa a troca:")
+                    .font(.headline)
+                    .foregroundStyle(Theme.inkSoft)
+                Text(first.name)
+                    .font(.system(size: 36, weight: .bold, design: .rounded))
+                    .foregroundStyle(Theme.ink)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 24)
+        .padding(.horizontal, 20)
+        .background(GiftTagShape().fill(Theme.card))
+        .overlay(GiftTagShape().strokeBorder(Theme.gold.opacity(0.6), lineWidth: 2))
+        .frame(maxWidth: 460)
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: Order list
 
     @ViewBuilder private var order: some View {
@@ -182,10 +219,12 @@ struct DrawView: View {
                     .cardSurface()
             } else {
                 VStack(spacing: 0) {
-                    ForEach(drawnVisible.reversed()) { participant in
-                        OrderRow(participant: participant, isNewest: participant === current && !group.isDrawFinished)
+                    // While drawing, newest on top; once finished, first to last.
+                    let rows = showsFinished ? drawnVisible : drawnVisible.reversed()
+                    ForEach(rows) { participant in
+                        OrderRow(participant: participant, isNewest: participant === current && !showsFinished)
                             .transition(.move(edge: .top).combined(with: .opacity))
-                        if participant !== drawnVisible.first {
+                        if participant !== rows.last {
                             Divider().overlay(Theme.separator).padding(.leading, 64)
                         }
                     }
@@ -201,14 +240,14 @@ struct DrawView: View {
     /// Hides the pick that is still behind the roulette, so the list never spoils it.
     private var drawnVisible: [Participant] {
         let drawn = group.drawnParticipants
-        return isSpinning ? Array(drawn.dropLast()) : drawn
+        return isSpinning && !revealLastOnTag ? Array(drawn.dropLast()) : drawn
     }
 
     // MARK: Actions
 
     private var actionBar: some View {
         VStack(spacing: 10) {
-            if group.isDrawFinished && !isSpinning {
+            if showsFinished {
                 ShareLink(item: group.shareText) {
                     Label("Compartilhar ordem", systemImage: "square.and.arrow.up")
                 }
@@ -222,15 +261,9 @@ struct DrawView: View {
                 .disabled(isSpinning || !group.canDraw)
             }
             if group.hasStartedDraw {
-                HStack(spacing: 10) {
-                    Button("Desfazer último", systemImage: "arrow.uturn.backward", action: undo)
-                        .buttonStyle(.festiveSecondary)
-                    if group.isDrawFinished {
-                        Button("Recomeçar", systemImage: "arrow.counterclockwise") { confirmRestart = true }
-                            .buttonStyle(.festiveSecondary)
-                    }
-                }
-                .disabled(isSpinning)
+                Button("Desfazer último", systemImage: "arrow.uturn.backward", action: undo)
+                    .buttonStyle(.festiveSecondary)
+                    .disabled(isSpinning)
             }
         }
         .padding(12)
@@ -248,8 +281,19 @@ struct DrawView: View {
 
         let isLast = group.isDrawFinished
         if reduceMotion || pool.count == 1 {
-            withAnimation(.easeInOut(duration: 0.15)) { landCount += 1 }
+            // Nothing to spin through: reveal straight away, and hold the last name for a beat.
+            withAnimation(.easeInOut(duration: 0.15)) {
+                landCount += 1
+                if isLast { isSpinning = true; revealLastOnTag = true }
+            }
             finishLanding(isLast: isLast)
+            if isLast {
+                spinTask = Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1.2))
+                    revealLastOnTag = false
+                    isSpinning = false
+                }
+            }
             return
         }
 
@@ -268,8 +312,15 @@ struct DrawView: View {
                 interval = min(0.22, interval * 1.12)
             }
             withAnimation(.spring(response: 0.42, dampingFraction: 0.68)) {
-                isSpinning = false
                 rouletteName = nil
+                if !isLast { isSpinning = false }
+            }
+            if isLast {
+                // Let the family see the last name on the tag for a beat.
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.68)) { revealLastOnTag = true }
+                try? await Task.sleep(for: .seconds(1.2))
+                revealLastOnTag = false
+                isSpinning = false
             }
             landCount += 1
             finishLanding(isLast: isLast)
@@ -277,6 +328,9 @@ struct DrawView: View {
     }
 
     private func finishLanding(isLast: Bool) {
+        if let current, let position = current.drawPosition {
+            AccessibilityNotification.Announcement(String(localized: "Vez \(position) de \(total): \(current.name)")).post()
+        }
         withAnimation(.easeOut(duration: 0.25)) { ringPulse = true }
         withAnimation(.easeOut(duration: 0.6).delay(0.3)) { ringPulse = false }
         if isLast {

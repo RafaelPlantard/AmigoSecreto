@@ -7,7 +7,9 @@ struct NameEntryField: UIViewRepresentable {
     @Binding var text: String
     let placeholder: String
     var autofocus = false
-    let onSubmit: () -> Void
+    var onEditingChanged: (Bool) -> Void = { _ in }
+    /// Returns true when the name was accepted, so the field clears.
+    let onSubmit: () -> Bool
 
     func makeUIView(context: Context) -> UITextField {
         let field = UITextField()
@@ -25,6 +27,14 @@ struct NameEntryField: UIViewRepresentable {
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         field.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
+        let toolbar = UIToolbar()
+        toolbar.items = [
+            UIBarButtonItem(systemItem: .flexibleSpace),
+            UIBarButtonItem(title: String(localized: "Pronto"), style: .done, target: field, action: #selector(UIResponder.resignFirstResponder)),
+        ]
+        toolbar.sizeToFit()
+        toolbar.tintColor = UIColor(Theme.brandRed)
+        field.inputAccessoryView = toolbar
         if autofocus {
             Task { @MainActor in field.becomeFirstResponder() }
         }
@@ -56,9 +66,12 @@ struct NameEntryField: UIViewRepresentable {
 
         func textFieldShouldReturn(_ field: UITextField) -> Bool {
             parent.text = field.text ?? ""
-            parent.onSubmit()
-            field.text = ""
+            if parent.onSubmit() { field.text = "" }
             return false
         }
+
+        func textFieldDidBeginEditing(_ field: UITextField) { parent.onEditingChanged(true) }
+
+        func textFieldDidEndEditing(_ field: UITextField) { parent.onEditingChanged(false) }
     }
 }

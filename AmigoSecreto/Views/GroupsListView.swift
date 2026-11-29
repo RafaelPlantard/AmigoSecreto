@@ -16,8 +16,8 @@ struct GroupsListView: View {
                 if groups.isEmpty {
                     EmptyStateView(
                         symbol: "gift.fill",
-                        title: "Vamos sortear?",
-                        message: "Crie um grupo e adicione os nomes de quem vai participar da troca de presentes."
+                        title: "Quem vai primeiro?",
+                        message: "Crie um grupo para sortear a ordem da troca de presentes."
                     ) {
                         Button("Criar primeiro grupo", systemImage: "plus") { isCreating = true }
                             .buttonStyle(.festive)
