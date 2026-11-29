@@ -1,27 +1,31 @@
 import SwiftUI
 import UIKit
 
+/// Light mode uses iOS system colors so the app feels first-party; dark mode keeps the warm
+/// custom palette. Red is the single tint. See docs/DESIGN.md.
 enum Theme {
-    static let brandRed = Color(light: 0xA52D3A, dark: 0xFF9AA1)
-    static let pine = Color(light: 0x215843, dark: 0x98D9B6)
-    static let gold = Color(light: 0x815810, dark: 0xFFD277)
-    static let cream = Color(light: 0xFFF7EB, dark: 0x211B1B)
-    static let card = Color(light: 0xFFFFFF, dark: 0x302625)
-    static let ink = Color(light: 0x352521, dark: 0xFFF4E4)
-    static let inkSoft = Color(light: 0x6B5D50, dark: 0xD8CCC0)
-    static let separator = Color(light: 0xEADCCB, dark: 0x4B4038)
+    static let background = Color(light: .systemGroupedBackground, dark: 0x211B1B)
+    static let card = Color(light: .secondarySystemGroupedBackground, dark: 0x302625)
+    static let ink = Color(light: .label, dark: 0xFFF4E4)
+    static let inkSoft = Color(light: .secondaryLabel, dark: 0xD8CCC0)
+    static let separator = Color(light: .separator, dark: 0x4B4038)
+
+    static let brandRed = Color(light: 0xC62B3A, dark: 0xFF9AA1)
+    static let pine = Color(light: 0x1F7A54, dark: 0x98D9B6)
+    static let gold = Color(light: 0x9A5F00, dark: 0xFFD277)
+    /// Label on a brandRed fill: white in light, dark card color on the pink dark-mode fill.
+    static let onBrand = Color(light: 0xFFFFFF, dark: 0x302625)
 
     /// Solid avatar fills, all readable with white initials.
     static let avatarPalette: [Color] = [
-        Color(hex: 0xA52D3A), Color(hex: 0x215843), Color(hex: 0x8A4B00),
-        Color(hex: 0x5B477A), Color(hex: 0x0E6475), Color(hex: 0x9D174D),
+        Color(hex: 0xC62B3A), Color(hex: 0x1F7A54), Color(hex: 0xC77700),
+        Color(hex: 0x5E5CE6), Color(hex: 0x0A84A5), Color(hex: 0xBF3A7A),
     ]
 
     static let groupEmojis = ["🎄", "🎁", "⭐", "🔔", "🍰", "🥂", "🧦", "🎶", "❄️", "🏢", "⛪", "🏖️"]
 
     static let margin: CGFloat = 20
-    static let corner: CGFloat = 24
-    static let buttonHeight: CGFloat = 56
+    static let corner: CGFloat = 20
 
     static func revealFont() -> Font { .system(size: 48, weight: .bold, design: .rounded) }
 }
@@ -40,67 +44,91 @@ extension Color {
             UIColor(Color(hex: traits.userInterfaceStyle == .dark ? dark : light))
         })
     }
+
+    init(light: UIColor, dark: UInt32) {
+        self.init(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark ? UIColor(Color(hex: dark)) : light.resolvedColor(with: traits)
+        })
+    }
 }
 
 // MARK: - Buttons
 
-struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
+extension View {
+    /// Full-width primary action: Liquid Glass prominent on iOS 26+, bordered prominent before.
+    func primaryAction() -> some View { modifier(PrimaryActionModifier()) }
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline.weight(.semibold))
-            .fontDesign(.rounded)
-            .foregroundStyle(Theme.card)
-            .frame(maxWidth: .infinity, minHeight: Theme.buttonHeight)
-            .padding(.horizontal, 16)
-            .background(isEnabled ? Theme.brandRed : Theme.inkSoft.opacity(0.45), in: .capsule)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.spring(response: 0.2, dampingFraction: 0.8), value: configuration.isPressed)
+    /// Secondary action next to the primary one.
+    func secondaryAction() -> some View { modifier(SecondaryActionModifier()) }
+}
+
+private struct PrimaryActionModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        Group {
+            if #available(iOS 26.0, *) {
+                content.buttonStyle(.glassProminent)
+            } else {
+                content.buttonStyle(.borderedProminent)
+            }
+        }
+        .tint(Theme.brandRed)
+        .foregroundStyle(Theme.onBrand)
+        .font(.headline)
+        .controlSize(.large)
+        .buttonBorderShape(.capsule)
     }
 }
 
-struct SecondaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.subheadline.weight(.semibold))
-            .fontDesign(.rounded)
-            .foregroundStyle(Theme.pine)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 44)
-            .background(Theme.card, in: .capsule)
-            .overlay(Capsule().strokeBorder(Theme.separator))
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+private struct SecondaryActionModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        Group {
+            if #available(iOS 26.0, *) {
+                content.buttonStyle(.glass)
+            } else {
+                content.buttonStyle(.bordered)
+            }
+        }
+        .tint(Theme.brandRed)
+        .controlSize(.regular)
+        .buttonBorderShape(.capsule)
     }
 }
 
-extension ButtonStyle where Self == PrimaryButtonStyle {
-    static var festive: PrimaryButtonStyle { PrimaryButtonStyle() }
-}
-
-extension ButtonStyle where Self == SecondaryButtonStyle {
-    static var festiveSecondary: SecondaryButtonStyle { SecondaryButtonStyle() }
+/// Makes a button label stretch to the full width.
+struct FullWidthLabel<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View { content.frame(maxWidth: .infinity).padding(.vertical, 4) }
 }
 
 // MARK: - Surfaces
 
 extension View {
-    /// Liquid Glass on iOS 26+, material before, opaque when Reduce Transparency is on.
+    /// Floating action area: no extra panel on iOS 26 (the glass buttons carry it), material before.
     func floatingBar() -> some View { modifier(FloatingBarModifier()) }
 
     func cardSurface() -> some View {
-        background(Theme.card, in: .rect(cornerRadius: Theme.corner))
-            .overlay(RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.separator.opacity(0.7)))
+        background(Theme.card, in: .rect(cornerRadius: Theme.corner, style: .continuous))
     }
 
-    func festiveBackground() -> some View {
-        background {
-            ZStack {
-                Theme.cream
-                RadialGradient(colors: [Theme.gold.opacity(0.10), .clear], center: .topTrailing, startRadius: 0, endRadius: 420)
-                RadialGradient(colors: [Theme.pine.opacity(0.08), .clear], center: .bottomLeading, startRadius: 0, endRadius: 420)
+    /// Flat system background in light mode; warm glow kept for dark mode.
+    func festiveBackground() -> some View { modifier(FestiveBackground()) }
+}
+
+private struct FestiveBackground: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content.background {
+            if colorScheme == .dark {
+                ZStack {
+                    Theme.background
+                    RadialGradient(colors: [Theme.gold.opacity(0.10), .clear], center: .topTrailing, startRadius: 0, endRadius: 420)
+                    RadialGradient(colors: [Theme.pine.opacity(0.08), .clear], center: .bottomLeading, startRadius: 0, endRadius: 420)
+                }
+                .ignoresSafeArea()
+            } else {
+                Theme.background.ignoresSafeArea()
             }
-            .ignoresSafeArea()
         }
     }
 }
@@ -109,13 +137,13 @@ private struct FloatingBarModifier: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 32, style: .continuous)
-        if reduceTransparency {
-            content.background(Theme.card, in: shape)
-        } else if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: shape)
+        if #available(iOS 26.0, *), !reduceTransparency {
+            GlassEffectContainer(spacing: 12) { content }
         } else {
-            content.background(.regularMaterial, in: shape)
+            content
+                .padding(12)
+                .background(reduceTransparency ? AnyShapeStyle(Theme.card) : AnyShapeStyle(.regularMaterial),
+                            in: .rect(cornerRadius: 28, style: .continuous))
         }
     }
 }

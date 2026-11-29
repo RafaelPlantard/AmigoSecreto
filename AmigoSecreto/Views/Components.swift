@@ -34,7 +34,7 @@ struct ProgressDots: View {
             HStack(spacing: 6) {
                 ForEach(0..<total, id: \.self) { index in
                     Circle()
-                        .fill(index < drawn ? Theme.gold : Theme.separator)
+                        .fill(index < drawn ? Theme.gold : Color(.systemFill))
                         .frame(width: 10, height: 10)
                         .scaleEffect(index == drawn - 1 ? 1.25 : 1)
                         .animation(.spring(response: 0.35, dampingFraction: 0.55), value: drawn)
@@ -56,23 +56,15 @@ struct EmptyStateView<Actions: View>: View {
     @ViewBuilder var actions: () -> Actions
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 44, weight: .semibold))
+                .font(.system(size: 64))
+                .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Theme.brandRed)
-                .frame(width: 104, height: 104)
-                .background(Theme.card, in: .circle)
-                .overlay(Circle().strokeBorder(Theme.gold.opacity(0.6), lineWidth: 3))
-                .overlay(alignment: .topTrailing) {
-                    Image(systemName: "sparkle")
-                        .font(.title3)
-                        .foregroundStyle(Theme.gold)
-                        .offset(x: 6, y: -6)
-                }
+                .padding(.bottom, 4)
             Text(title)
                 .font(.title2.weight(.bold))
-                .fontDesign(.rounded)
-                .foregroundStyle(Theme.pine)
+                .foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center)
             Text(message)
                 .font(.body)

@@ -19,9 +19,11 @@ struct GroupsListView: View {
                         title: "Quem vai primeiro?",
                         message: "Crie um grupo para sortear a ordem da troca de presentes."
                     ) {
-                        Button("Criar primeiro grupo", systemImage: "plus") { isCreating = true }
-                            .buttonStyle(.festive)
-                            .frame(maxWidth: 320)
+                        Button { isCreating = true } label: {
+                            FullWidthLabel { Label("Criar primeiro grupo", systemImage: "plus") }
+                        }
+                        .primaryAction()
+                        .frame(maxWidth: 320)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -69,7 +71,6 @@ struct GroupsListView: View {
                 Text("Os participantes e a ordem do sorteio também serão apagados.")
             }
         }
-        .tint(Theme.brandRed)
     }
 
     private var list: some View {
@@ -89,6 +90,7 @@ struct GroupsListView: View {
                 }
             }
         }
+        .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
     }
 }
@@ -99,16 +101,15 @@ private struct GroupRow: View {
     var body: some View {
         HStack(spacing: 14) {
             Text(group.emoji)
-                .font(.system(size: 28))
-                .frame(width: 52, height: 52)
-                .background(Theme.cream, in: .rect(cornerRadius: 16))
+                .font(.system(size: 24))
+                .frame(width: 44, height: 44)
+                .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
                 Text(group.name)
-                    .font(.title3.weight(.semibold))
-                    .fontDesign(.rounded)
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(Theme.ink)
                 status
-                    .font(.subheadline.weight(.medium))
+                    .font(.subheadline)
                     .monospacedDigit()
             }
         }
@@ -123,7 +124,7 @@ private struct GroupRow: View {
                 .foregroundStyle(Theme.pine)
         } else if group.hasStartedDraw {
             Label("\(group.drawnCount) de \(total) sorteados", systemImage: "sparkles")
-                .foregroundStyle(Theme.gold)
+                .foregroundStyle(Theme.inkSoft)
         } else {
             Text("\(total) participantes")
                 .foregroundStyle(Theme.inkSoft)
@@ -147,8 +148,6 @@ struct GroupFormSheet: View {
             Form {
                 Section("Nome do grupo") {
                     TextField("Ex.: Natal da Família", text: $name)
-                        .font(.title3)
-                        .fontDesign(.rounded)
                         .focused($focused)
                         .submitLabel(.done)
                         .onSubmit(save)
@@ -162,12 +161,7 @@ struct GroupFormSheet: View {
                                 Text(item)
                                     .font(.system(size: 28))
                                     .frame(maxWidth: .infinity, minHeight: 48)
-                                    .background(emoji == item ? Theme.gold.opacity(0.18) : .clear, in: .rect(cornerRadius: 12))
-                                    .overlay {
-                                        if emoji == item {
-                                            RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.gold, lineWidth: 2)
-                                        }
-                                    }
+                                    .background(emoji == item ? Theme.brandRed.opacity(0.12) : .clear, in: .rect(cornerRadius: 12))
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(emoji == item ? .isSelected : [])
@@ -198,7 +192,6 @@ struct GroupFormSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .tint(Theme.brandRed)
     }
 
     private func save() {

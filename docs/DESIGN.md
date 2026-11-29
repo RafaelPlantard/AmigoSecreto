@@ -5,7 +5,15 @@ Merged from three independent proposals (Codex GPT-6.2 Astra, Kimi K3.1 Pro, GLM
 ## Idea
 One host holds the phone and reveals, one tap at a time, whose turn comes next in the gift exchange. Two viewing distances: the host's thumb reaches the button, and the family reads the name from across the table. The memorable surface, a paper gift tag with a gold eyelet, is reserved for the reveal.
 
-## Tokens (`Design/Theme.swift`)
+## Revision 2 (2026-11-28): Apple-like light mode
+Owner feedback: light mode looked "nothing like Apple apps"; dark mode, the draw animation and the reveal were liked. Second round with Fable 5.2, Codex GPT-6.2 Astra and Sol, Kimi K3.1 Pro and DeepSeek V4.1 Flash; all five converged on the same fix, applied from Fable's spec:
+- Light mode uses system colors: `systemGroupedBackground`, `secondarySystemGroupedBackground`, `label`, `secondaryLabel`, `separator`. Dark mode keeps the warm custom palette below.
+- One tint, brandRed #C62B3A (light). Pine and gold only for small accents (status, numerals, dots), never headings.
+- Default SF Pro everywhere; rounded only for the revealed name, turn label, order numerals and initials.
+- Inset-grouped lists, no strokes on cards, one soft shadow only on the gift tag.
+- System buttons: `.glassProminent` / `.glass` on iOS 26+, `.borderedProminent` / `.bordered` before. No glass panel behind glass buttons.
+
+## Original tokens (dark mode still uses these)
 | Token | Light | Dark | Role |
 |---|---|---|---|
 | brandRed | #A52D3A | #FF9AA1 | Primary button, ribbon |
