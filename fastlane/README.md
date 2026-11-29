@@ -61,7 +61,7 @@ Build and upload to TestFlight. In CI it waits for processing and exports the bu
 [bundle exec] fastlane ios promote
 ```
 
-Submit an already uploaded TestFlight build for App Store review (no rebuild). Options: version, build_number
+Submit an already uploaded TestFlight build for App Store review (no rebuild). Options: version, build_number, auto_release (true = go live to 100% as soon as Apple approves)
 
 ----
 
