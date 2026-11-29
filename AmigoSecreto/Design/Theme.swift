@@ -127,13 +127,14 @@ struct FestiveMesh: View {
     let dark: Bool
 
     var body: some View {
+        // Diagonal: red at the top-left corner fading to green at the bottom-right.
         let colors: [Color] = dark
-            ? [Color(hex: 0x3A1A1E), Color(hex: 0x211B1B), Color(hex: 0x1C2A22),
-               Color(hex: 0x2A1D1C), Color(hex: 0x4A1E24), Color(hex: 0x211B1B),
-               Color(hex: 0x1B2B23), Color(hex: 0x2B2216), Color(hex: 0x3B1A20)]
-            : [Color(hex: 0xEE8E9B), Color(hex: 0xF6C9CF), Color(hex: 0x8FCFAE),
-               Color(hex: 0xF8D9C8), Color(hex: 0xF2B0BA), Color(hex: 0xBFE3CF),
-               Color(hex: 0x9ED3B6), Color(hex: 0xF6D79E), Color(hex: 0xEC9AA6)]
+            ? [Color(hex: 0x4A1E24), Color(hex: 0x3A1A1E), Color(hex: 0x2B2216),
+               Color(hex: 0x3A1A1E), Color(hex: 0x211B1B), Color(hex: 0x1C2A22),
+               Color(hex: 0x2B2216), Color(hex: 0x1C2A22), Color(hex: 0x1B2B23)]
+            : [Color(hex: 0xEE8E9B), Color(hex: 0xF4BCC4), Color(hex: 0xF8E0C4),
+               Color(hex: 0xF4BCC4), Color(hex: 0xF8DCCB), Color(hex: 0xBFE3CF),
+               Color(hex: 0xF6D79E), Color(hex: 0xBFE3CF), Color(hex: 0x8FCFAE)]
         MeshGradient(
             width: 3, height: 3,
             points: [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.55, 0.45], [1, 0.5], [0, 1], [0.5, 1], [1, 1]],
