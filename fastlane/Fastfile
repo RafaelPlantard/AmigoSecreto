@@ -5,7 +5,7 @@ default_platform(:ios)
 platform :ios do
   desc "Run the unit tests"
   lane :test do
-    run_tests(project: "AmigoSecreto.xcodeproj", scheme: "AmigoSecreto", device: "iPhone 18 Pro Max")
+    run_tests(project: "AmigoSecreto.xcodeproj", scheme: "AmigoSecreto", device: ENV["TEST_DEVICE"], output_types: "junit")
   end
 
   desc "Show what App Store Connect has for this app (versions and latest build)"

@@ -1,0 +1,4 @@
+# actionlint's bundled runner list predates GitHub's Xcode-versioned macOS images.
+self-hosted-runner:
+  labels:
+    - xcode-27
