@@ -106,29 +106,82 @@ extension View {
     /// Floating action area: no extra panel on iOS 26 (the glass buttons carry it), material before.
     func floatingBar() -> some View { modifier(FloatingBarModifier()) }
 
-    func cardSurface() -> some View {
-        background(Theme.card, in: .rect(cornerRadius: Theme.corner, style: .continuous))
-    }
+    func cardSurface() -> some View { glassCard() }
 
     /// Flat system background in light mode; warm glow kept for dark mode.
     func festiveBackground() -> some View { modifier(FestiveBackground()) }
 }
 
+/// Soft festive mesh behind everything, so the glass surfaces have color to refract.
 private struct FestiveBackground: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         content.background {
-            if colorScheme == .dark {
-                ZStack {
-                    Theme.background
-                    RadialGradient(colors: [Theme.gold.opacity(0.10), .clear], center: .topTrailing, startRadius: 0, endRadius: 420)
-                    RadialGradient(colors: [Theme.pine.opacity(0.08), .clear], center: .bottomLeading, startRadius: 0, endRadius: 420)
-                }
-                .ignoresSafeArea()
-            } else {
-                Theme.background.ignoresSafeArea()
-            }
+            FestiveMesh(dark: colorScheme == .dark).ignoresSafeArea()
+        }
+    }
+}
+
+struct FestiveMesh: View {
+    let dark: Bool
+
+    var body: some View {
+        let colors: [Color] = dark
+            ? [Color(hex: 0x3A1A1E), Color(hex: 0x211B1B), Color(hex: 0x1C2A22),
+               Color(hex: 0x2A1D1C), Color(hex: 0x4A1E24), Color(hex: 0x211B1B),
+               Color(hex: 0x1B2B23), Color(hex: 0x2B2216), Color(hex: 0x3B1A20)]
+            : [Color(hex: 0xFBE3E4), Color(hex: 0xF7F3F0), Color(hex: 0xE2F1E8),
+               Color(hex: 0xF6EEF0), Color(hex: 0xF9D9DC), Color(hex: 0xF4F6F2),
+               Color(hex: 0xDDEEE4), Color(hex: 0xFBF1DE), Color(hex: 0xF8DFE2)]
+        MeshGradient(
+            width: 3, height: 3,
+            points: [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.55, 0.45], [1, 0.5], [0, 1], [0.5, 1], [1, 1]],
+            colors: colors
+        )
+    }
+}
+
+extension View {
+    /// Liquid Glass card on iOS 26+, frosted material before; opaque card with Reduce Transparency.
+    func glassCard<S: Shape>(in shape: S, tint: Color? = nil) -> some View {
+        modifier(GlassCardModifier(shape: shape, tint: tint))
+    }
+
+    func glassCard(cornerRadius: CGFloat = Theme.corner) -> some View {
+        glassCard(in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+
+    /// Frosted background for rows of a grouped List.
+    func glassRow() -> some View {
+        listRowBackground(GlassRowBackground())
+    }
+}
+
+private struct GlassCardModifier<S: Shape>: ViewModifier {
+    let shape: S
+    let tint: Color?
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.background(Theme.card, in: shape)
+        } else if #available(iOS 26.0, *) {
+            content.glassEffect(tint.map { .regular.tint($0) } ?? .regular, in: shape)
+        } else {
+            content.background(.ultraThinMaterial, in: shape)
+        }
+    }
+}
+
+struct GlassRowBackground: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        if reduceTransparency {
+            Theme.card
+        } else {
+            Rectangle().fill(.ultraThinMaterial)
         }
     }
 }

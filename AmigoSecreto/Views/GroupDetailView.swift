@@ -32,7 +32,7 @@ struct GroupDetailView: View {
                                     .secondaryAction()
                             }
                         }
-                        .listRowBackground(Theme.card)
+                        .glassRow()
                     }
                 } footer: {
                     HStack {
@@ -54,7 +54,7 @@ struct GroupDetailView: View {
                     Label("Recomece o sorteio para editar os nomes.", systemImage: "lock.fill")
                         .font(.subheadline)
                         .foregroundStyle(Theme.inkSoft)
-                        .listRowBackground(Theme.card)
+                        .glassRow()
                 }
             }
 
@@ -62,11 +62,11 @@ struct GroupDetailView: View {
                 if group.participants.isEmpty {
                     Text("Adicione pelo menos 2 pessoas para começar.")
                         .foregroundStyle(Theme.inkSoft)
-                        .listRowBackground(Theme.card)
+                        .glassRow()
                 }
                 ForEach(group.sortedParticipants) { participant in
                     ParticipantRow(participant: participant)
-                        .listRowBackground(Theme.card)
+                        .glassRow()
                         .swipeActions {
                             if !isLocked {
                                 Button("Remover", systemImage: "trash", role: .destructive) { remove(participant) }
@@ -159,7 +159,7 @@ struct GroupDetailView: View {
             .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .accessibilityLabel("Adicionar participante")
         }
-        .listRowBackground(Theme.card)
+        .glassRow()
     }
 
     /// Single name typed in the field. Returns true when it was added (the field clears).

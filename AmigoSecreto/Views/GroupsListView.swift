@@ -79,7 +79,7 @@ struct GroupsListView: View {
                 NavigationLink(value: group) {
                     GroupRow(group: group)
                 }
-                .listRowBackground(Theme.card)
+                .glassRow()
                 .swipeActions {
                     Button("Apagar", systemImage: "trash", role: .destructive) { pendingDelete = group }
                         .tint(Theme.brandRed)

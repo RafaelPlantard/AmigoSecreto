@@ -1,0 +1,81 @@
+# Amigo Secreto release lanes.
+# Secrets come from the environment only: fastlane/.env locally (gitignored), CI secrets on GitHub.
+default_platform(:ios)
+
+platform :ios do
+  desc "Run the unit tests"
+  lane :test do
+    run_tests(project: "AmigoSecreto.xcodeproj", scheme: "AmigoSecreto", device: "iPhone 18 Pro Max")
+  end
+
+  desc "Show what App Store Connect has for this app (versions and latest build)"
+  lane :status do
+    api_key
+    live = app_store_build_number(live: true) rescue nil
+    UI.message("Live on the App Store: #{live.inspect}")
+    UI.message("Latest TestFlight build: #{latest_testflight_build_number(initial_build_number: 0)}")
+    UI.message("Latest TestFlight version: #{lane_context[SharedValues::LATEST_TESTFLIGHT_VERSION]}")
+  end
+
+  desc "Install the existing App Store certificate and profile (read-only, no API key needed)"
+  lane :certs_readonly do
+    match(type: "appstore", readonly: true)
+  end
+
+  desc "Sync the App Store certificate and profile via match (creates them if missing)"
+  lane :certs do
+    api_key
+    match(type: "appstore", readonly: false)
+  end
+
+  desc "Build and upload to TestFlight"
+  lane :beta do
+    setup_ci if ENV["CI"]
+    api_key
+    build
+    upload_to_testflight(skip_waiting_for_build_processing: true)
+  end
+
+  desc "Build, upload and submit for App Store review (manual release)"
+  lane :release do
+    setup_ci if ENV["CI"]
+    api_key
+    build
+    deliver(
+      submit_for_review: true,
+      automatic_release: false,
+      force: true,
+      skip_screenshots: true,
+      skip_metadata: true,
+      precheck_include_in_app_purchases: false,
+      submission_information: { add_id_info_uses_idfa: false }
+    )
+  end
+
+  private_lane :build do
+    match(type: "appstore", readonly: ENV["CI"] ? true : false)
+    latest = latest_testflight_build_number(initial_build_number: 0)
+    increment_build_number(build_number: latest + 1, xcodeproj: "AmigoSecreto.xcodeproj")
+    build_app(
+      project: "AmigoSecreto.xcodeproj",
+      scheme: "AmigoSecreto",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build/ipa",
+      xcargs: "-allowProvisioningUpdates",
+      export_options: {
+        provisioningProfiles: { "io.swift-yah.AmigoSecreto" => "match AppStore io.swift-yah.AmigoSecreto" }
+      }
+    )
+  end
+
+  private_lane :api_key do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("APP_STORE_CONNECT_API_KEY_ID"),
+      issuer_id: ENV.fetch("APP_STORE_CONNECT_API_ISSUER_ID"),
+      # Not named APP_STORE_CONNECT_API_KEY on purpose: match/pilot read that name as a Hash.
+      key_content: ENV.fetch("ASC_KEY_CONTENT_BASE64"),
+      is_key_content_base64: true
+    )
+  end
+end
