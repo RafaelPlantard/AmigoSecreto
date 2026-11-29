@@ -54,15 +54,24 @@ platform :ios do
 
   private_lane :build do
     match(type: "appstore", readonly: ENV["CI"] ? true : false)
-    latest = latest_testflight_build_number(initial_build_number: 0)
-    increment_build_number(build_number: latest + 1, xcodeproj: "AmigoSecreto.xcodeproj")
+    testflight = latest_testflight_build_number(initial_build_number: 0)
+    live = (app_store_build_number(live: true) rescue 0).to_i
+    increment_build_number(build_number: [testflight, live].max + 1, xcodeproj: "AmigoSecreto.xcodeproj")
+    # Release builds sign manually with the match profile (the project keeps automatic signing for development).
+    update_code_signing_settings(
+      path: "AmigoSecreto.xcodeproj",
+      use_automatic_signing: false,
+      targets: ["AmigoSecreto"],
+      team_id: ENV["APPLE_TEAM_ID"],
+      code_sign_identity: "Apple Distribution",
+      profile_name: "match AppStore io.swift-yah.AmigoSecreto"
+    )
     build_app(
       project: "AmigoSecreto.xcodeproj",
       scheme: "AmigoSecreto",
       configuration: "Release",
       export_method: "app-store",
       output_directory: "build/ipa",
-      xcargs: "-allowProvisioningUpdates",
       export_options: {
         provisioningProfiles: { "io.swift-yah.AmigoSecreto" => "match AppStore io.swift-yah.AmigoSecreto" }
       }
