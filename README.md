@@ -25,3 +25,7 @@ Design notes: [docs/DESIGN.md](docs/DESIGN.md). App icon: generated with Codex i
 ## Security
 
 This repository is public. No signing keys, certificates, profiles or App Store Connect keys are ever committed; they live only in CI secrets and a local, gitignored `fastlane/.env`.
+
+## Contributing
+
+`main` keeps a linear history: pull requests merge with **Rebase and merge** only (merge commits and squash are disabled, and a ruleset requires linear history). Update your branch with `git pull --rebase`.
