@@ -28,28 +28,46 @@ platform :ios do
     match(type: "appstore", readonly: false)
   end
 
-  desc "Build and upload to TestFlight"
+  desc "Build and upload to TestFlight. In CI it waits for processing and exports the build for the promote step"
   lane :beta do
     setup_ci if ENV["CI"]
     api_key
     build
-    upload_to_testflight(skip_waiting_for_build_processing: true)
+    upload_to_testflight(
+      skip_waiting_for_build_processing: !ENV["CI"],
+      changelog: ENV["RELEASE_NOTES"],
+      distribute_external: false
+    )
+    version = get_version_number(xcodeproj: "AmigoSecreto.xcodeproj", target: "AmigoSecreto")
+    build_number = lane_context[SharedValues::BUILD_NUMBER].to_s
+    UI.success("Uploaded #{version} (#{build_number}) to TestFlight")
+    if ENV["GITHUB_OUTPUT"]
+      File.open(ENV["GITHUB_OUTPUT"], "a") { |f| f.puts("version=#{version}", "build_number=#{build_number}") }
+    end
   end
 
-  desc "Build, upload and submit for App Store review (manual release)"
-  lane :release do
-    setup_ci if ENV["CI"]
+  desc "Submit an already uploaded TestFlight build for App Store review (no rebuild). Options: version, build_number"
+  lane :promote do |options|
     api_key
-    build
+    version = options[:version] || get_version_number(xcodeproj: "AmigoSecreto.xcodeproj", target: "AmigoSecreto")
+    build_number = options[:build_number] || latest_testflight_build_number(version: version).to_s
+    notes = ENV["RELEASE_NOTES"].to_s.strip
+    notes = "Novo visual, sorteio animado e seus grupos salvos." if notes.empty?
     deliver(
+      app_version: version,
+      build_number: build_number,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      skip_metadata: false,
+      metadata_path: "fastlane/metadata",
+      release_notes: { "default" => notes },
       submit_for_review: true,
       automatic_release: false,
       force: true,
-      skip_screenshots: true,
-      skip_metadata: true,
-      precheck_include_in_app_purchases: false,
-      submission_information: { add_id_info_uses_idfa: false }
+      run_precheck_before_submit: false,
+      submission_information: { add_id_info_uses_idfa: false, export_compliance_uses_encryption: false }
     )
+    UI.success("Submitted #{version} (#{build_number}) for App Store review; release it manually once approved")
   end
 
   private_lane :build do

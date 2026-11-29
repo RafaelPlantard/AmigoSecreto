@@ -1,23 +1,40 @@
-# App Store release: signing secrets live only in the "appstore" GitHub environment (restricted to main and v* tags).
-name: App Store release
+# Release: tag vX.Y.Z (or run manually) -> build and upload to TestFlight -> your approval -> App Store review.
+# The App Store step reuses the exact TestFlight build; nothing is rebuilt.
+# Signing secrets live only in the "testflight" and "appstore" environments (restricted to main and v* tags).
+name: Release
 
 on:
   push:
     tags: ["v*.*.*"]
   workflow_dispatch:
+    inputs:
+      release_notes:
+        description: "What's new (TestFlight and App Store)"
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: appstore
+  group: release
   cancel-in-progress: false
 
+env:
+  LC_ALL: en_US.UTF-8
+  LANG: en_US.UTF-8
+  CI: "true"
+  RELEASE_NOTES: ${{ inputs.release_notes }}
+
 jobs:
-  release:
+  testflight:
+    name: Upload to TestFlight
     runs-on: xcode-27
-    timeout-minutes: 45
-    environment: appstore
+    timeout-minutes: 60
+    environment: testflight
+    outputs:
+      version: ${{ steps.beta.outputs.version }}
+      build_number: ${{ steps.beta.outputs.build_number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
@@ -27,11 +44,9 @@ jobs:
         uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
         with:
           ssh-private-key: ${{ secrets.MATCH_DEPLOY_KEY }}
-      - name: fastlane release
+      - name: fastlane beta
+        id: beta
         env:
-          LC_ALL: en_US.UTF-8
-          LANG: en_US.UTF-8
-          CI: "true"
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ITC_TEAM_ID: ${{ secrets.ITC_TEAM_ID }}
@@ -40,4 +55,32 @@ jobs:
           ASC_KEY_CONTENT_BASE64: ${{ secrets.ASC_KEY_CONTENT_BASE64 }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
-        run: bundle exec fastlane release
+        run: bundle exec fastlane beta
+      - name: Summary
+        run: echo "TestFlight $VERSION ($BUILD). Approve the **App Store** job to submit this build for review." >> "$GITHUB_STEP_SUMMARY"
+        env:
+          VERSION: ${{ steps.beta.outputs.version }}
+          BUILD: ${{ steps.beta.outputs.build_number }}
+
+  appstore:
+    name: Submit to App Store review
+    needs: testflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Required reviewer on this environment = the "advance to production" button.
+    environment: appstore
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          bundler-cache: true
+      - name: fastlane promote
+        env:
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          ASC_KEY_CONTENT_BASE64: ${{ secrets.ASC_KEY_CONTENT_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ITC_TEAM_ID: ${{ secrets.ITC_TEAM_ID }}
+          VERSION: ${{ needs.testflight.outputs.version }}
+          BUILD: ${{ needs.testflight.outputs.build_number }}
+        run: bundle exec fastlane promote version:"$VERSION" build_number:"$BUILD"

@@ -11,7 +11,7 @@ environment secrets.
 | `bundle exec fastlane test` | Unit tests |
 | `bundle exec fastlane status` | Live App Store build and latest TestFlight build |
 | `bundle exec fastlane beta` | Build, sign with match, upload to TestFlight |
-| `bundle exec fastlane release` | Same build, then submit for App Store review (manual release) |
+| `bundle exec fastlane promote` | Submit the latest TestFlight build of the current version for App Store review |
 | `bundle exec fastlane certs` | Create or renew the App Store profile in the certificates repo (local only) |
 
 The build number is set automatically to one above both the live and the latest TestFlight build.
@@ -19,11 +19,19 @@ Bump `MARKETING_VERSION` in `project.yml` (then `xcodegen generate`) for a new v
 
 ## GitHub Actions
 
-| Workflow | Trigger | Environment |
+| Workflow | Trigger | What happens |
 |---|---|---|
-| `ci.yml` | every pull request and non-main push | none, no secrets |
-| `testflight.yml` | push to `main` (code changes), or manual | `testflight` |
-| `release.yml` | tag `vX.Y.Z`, or manual | `appstore` (requires approval) |
+| `ci.yml` | every pull request and non-main push | Tests only, no secrets |
+| `release.yml` | tag `vX.Y.Z`, or **Run workflow** (main) | 1) build and upload to TestFlight (`testflight` environment) 2) waits for your approval 3) submits **that same build** for App Store review (`appstore` environment) |
+
+### Shipping a version
+
+1. Bump `MARKETING_VERSION` in `project.yml`, run `xcodegen generate`, merge to `main` (rebase and merge).
+2. Tag it: `git tag v2.0.1 && git push origin v2.0.1` (or Actions, Release, Run workflow, with optional release notes).
+3. Install the build from TestFlight and check it.
+4. To go to production: open the run, **Review deployments**, approve `appstore`. The build is submitted for review with manual release; once Apple approves, press Release in App Store Connect.
+
+Locally the same steps are `bundle exec fastlane beta` and `bundle exec fastlane promote`.
 
 All third-party actions are pinned to commit SHAs. `pull_request_target` is never used, so fork PRs never see secrets.
 
