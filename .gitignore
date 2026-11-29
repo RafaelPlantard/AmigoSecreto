@@ -1,11 +1,30 @@
-# Xcode
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Xcode user state and build output
 xcuserdata/
 *.xcuserstate
+*.xccheckout
+*.moved-aside
+*.xcscmblueprint
 DerivedData/
 build/
+*.hmap
+*.xcarchive
 *.ipa
-*.dSYM.zip
 *.dSYM
+*.dSYM.zip
+timeline.xctimeline
+playground.xcworkspace
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+Package.resolved.bak
 
 # fastlane (secrets live only in CI or the local .env)
 fastlane/.env
@@ -15,16 +34,32 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output/
+*.mobileprovision.bak
 
-# Signing material, never commit
+# Signing material and keys: never commit
 *.p8
 *.p12
 *.cer
+*.certSigningRequest
 *.mobileprovision
+*.provisionprofile
 AuthKey_*.p8
+*.pem
+*.key
+id_ed25519*
+id_rsa*
 
-# Ruby
+# Ruby / Bundler
 vendor/bundle/
 .bundle/
 
-.DS_Store
+# Editors
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local environment
+.env
+.env.*
+!.env.example
