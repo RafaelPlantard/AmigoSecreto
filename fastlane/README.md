@@ -53,15 +53,15 @@ Sync the App Store certificate and profile via match (creates them if missing)
 [bundle exec] fastlane ios beta
 ```
 
-Build and upload to TestFlight
+Build and upload to TestFlight. In CI it waits for processing and exports the build for the promote step
 
-### ios release
+### ios promote
 
 ```sh
-[bundle exec] fastlane ios release
+[bundle exec] fastlane ios promote
 ```
 
-Build, upload and submit for App Store review (manual release)
+Submit an already uploaded TestFlight build for App Store review (no rebuild). Options: version, build_number
 
 ----
 
