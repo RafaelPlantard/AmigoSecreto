@@ -35,7 +35,7 @@ Text pairs are at least 4.5:1. SF Pro Rounded for names, titles and buttons. Rev
 ## Reveal
 Persist the pick before animating. 0 to 1.2 s roulette over remaining names (90 ms easing to 220 ms), light impact at start; land with spring (scale 0.88 to 1, response 0.42, damping 0.68), gold ring expands once, success haptic. VoiceOver hears only "Vez 3 de 8: Ana". Reduce Motion: 150 ms crossfade, no roulette, no confetti. Final draw: 48 red/pine/gold Canvas flecks for 1.8 s, never looped. No sound.
 
-## Icon
+## Icon (revision 2: teal gift wearing a Santa hat, picked by the owner from 4 Codex-generated options)
 Cranberry square, oversized cream gift tag tilted 12 degrees with a clipped corner and eyelet, thick gold ribbon through it, one pine stripe across the lower third.
 
 ## Pitfalls we avoid

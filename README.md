@@ -20,7 +20,7 @@ Launch arguments for testing: `-seedSampleData` (sample groups on an empty store
 
 Tests: `xcodebuild test -project AmigoSecreto.xcodeproj -scheme AmigoSecreto -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max'`
 
-Design notes: [docs/DESIGN.md](docs/DESIGN.md). App icon source: `swift design/render_icon.swift <out.png>`.
+Design notes: [docs/DESIGN.md](docs/DESIGN.md). App icon: generated with Codex image generation (Santa hat on a gift), see docs/DESIGN.md.
 
 ## Security
 
