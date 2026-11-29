@@ -76,9 +76,8 @@ struct DrawView: View {
     private var header: some View {
         VStack(spacing: 10) {
             Text(showsFinished ? "Tudo pronto para a troca!" : "Ordem da troca de presentes")
-                .font(.title2.weight(.bold))
-                .fontDesign(.rounded)
-                .foregroundStyle(Theme.pine)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center)
                 .contentTransition(.opacity)
             ProgressDots(total: total, drawn: visibleDrawn)
@@ -93,9 +92,9 @@ struct DrawView: View {
         ZStack {
             GiftTagShape()
                 .fill(Theme.card)
-                .shadow(color: Theme.ink.opacity(0.12), radius: 18, y: 10)
+                .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
             GiftTagShape()
-                .strokeBorder(Theme.gold.opacity(ringPulse ? 0.9 : 0.35), lineWidth: ringPulse ? 4 : 2)
+                .strokeBorder(Theme.gold.opacity(ringPulse ? 0.9 : 0.25), lineWidth: ringPulse ? 3 : 1)
                 .scaleEffect(ringPulse ? 1.03 : 1)
             eyelet
             stageContent
@@ -114,7 +113,7 @@ struct DrawView: View {
         GeometryReader { proxy in
             Circle()
                 .strokeBorder(Theme.gold, lineWidth: 4)
-                .background(Circle().fill(Theme.cream))
+                .background(Circle().fill(Theme.background))
                 .frame(width: 22, height: 22)
                 .position(x: proxy.size.width - 46, y: 46)
         }
@@ -153,12 +152,12 @@ struct DrawView: View {
         } else {
             VStack(spacing: 14) {
                 Image(systemName: "gift.fill")
-                    .font(.system(size: 56, weight: .semibold))
+                    .font(.system(size: 56))
+                    .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Theme.brandRed)
                     .symbolEffect(.bounce, value: isSpinning)
                 Text("Quem começa?")
                     .font(.largeTitle.weight(.bold))
-                    .fontDesign(.rounded)
                     .foregroundStyle(Theme.ink)
                 Text("Toque em sortear com todo mundo olhando.")
                     .font(.body)
@@ -181,12 +180,12 @@ struct DrawView: View {
     private var finishedCard: some View {
         VStack(spacing: 10) {
             Image(systemName: "party.popper.fill")
-                .font(.system(size: 40, weight: .semibold))
-                .foregroundStyle(Theme.brandRed)
+                .font(.system(size: 40))
+                .symbolRenderingMode(.multicolor)
                 .symbolEffect(.bounce, value: showsFinished)
             if let first = group.drawnParticipants.first {
                 Text("Quem começa a troca:")
-                    .font(.headline)
+                    .font(.subheadline)
                     .foregroundStyle(Theme.inkSoft)
                 Text(first.name)
                     .font(.system(size: 36, weight: .bold, design: .rounded))
@@ -197,8 +196,8 @@ struct DrawView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)
         .padding(.horizontal, 20)
-        .background(GiftTagShape().fill(Theme.card))
-        .overlay(GiftTagShape().strokeBorder(Theme.gold.opacity(0.6), lineWidth: 2))
+        .background(GiftTagShape().fill(Theme.card).shadow(color: .black.opacity(0.06), radius: 12, y: 4))
+        .overlay(GiftTagShape().strokeBorder(Theme.gold.opacity(0.25), lineWidth: 1))
         .frame(maxWidth: 460)
         .accessibilityElement(children: .combine)
     }
@@ -208,9 +207,10 @@ struct DrawView: View {
     @ViewBuilder private var order: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Ordem do sorteio")
-                .font(.headline)
-                .fontDesign(.rounded)
-                .foregroundStyle(Theme.pine)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.inkSoft)
+                .textCase(.uppercase)
+                .padding(.leading, 16)
             if group.drawnParticipants.isEmpty {
                 Text("A ordem vai aparecer aqui.")
                     .foregroundStyle(Theme.inkSoft)
@@ -225,7 +225,7 @@ struct DrawView: View {
                         OrderRow(participant: participant, isNewest: participant === current && !showsFinished)
                             .transition(.move(edge: .top).combined(with: .opacity))
                         if participant !== rows.last {
-                            Divider().overlay(Theme.separator).padding(.leading, 64)
+                            Divider().padding(.leading, 104)
                         }
                     }
                 }
@@ -249,24 +249,25 @@ struct DrawView: View {
         VStack(spacing: 10) {
             if showsFinished {
                 ShareLink(item: group.shareText) {
-                    Label("Compartilhar ordem", systemImage: "square.and.arrow.up")
+                    FullWidthLabel { Label("Compartilhar ordem", systemImage: "square.and.arrow.up") }
                 }
-                .buttonStyle(.festive)
+                .primaryAction()
             } else {
                 Button(action: draw) {
-                    Label(isSpinning ? "Sorteando…" : (group.hasStartedDraw ? "Sortear próximo nome" : "Sortear primeiro nome"),
-                          systemImage: "gift.fill")
+                    FullWidthLabel {
+                        Label(isSpinning ? "Sorteando…" : (group.hasStartedDraw ? "Sortear próximo nome" : "Sortear primeiro nome"),
+                              systemImage: "gift.fill")
+                    }
                 }
-                .buttonStyle(.festive)
+                .primaryAction()
                 .disabled(isSpinning || !group.canDraw)
             }
             if group.hasStartedDraw {
                 Button("Desfazer último", systemImage: "arrow.uturn.backward", action: undo)
-                    .buttonStyle(.festiveSecondary)
+                    .secondaryAction()
                     .disabled(isSpinning)
             }
         }
-        .padding(12)
         .floatingBar()
         .padding(.horizontal, Theme.margin)
         .padding(.bottom, 8)
@@ -366,15 +367,14 @@ private struct OrderRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Text("\(participant.drawPosition ?? 0)")
-                .font(.headline.weight(.bold))
+                .font(.subheadline.weight(.semibold))
                 .fontDesign(.rounded)
                 .monospacedDigit()
                 .foregroundStyle(Theme.gold)
                 .frame(minWidth: 28)
             AvatarView(participant: participant, size: 36)
             Text(participant.name)
-                .font(.title3.weight(isNewest ? .bold : .medium))
-                .fontDesign(.rounded)
+                .font(.body.weight(isNewest ? .semibold : .regular))
                 .foregroundStyle(Theme.ink)
             Spacer(minLength: 0)
             if isNewest {
@@ -385,7 +385,7 @@ private struct OrderRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(isNewest ? Theme.brandRed.opacity(0.07) : .clear)
+        .background(isNewest ? Theme.brandRed.opacity(0.08) : .clear)
         .accessibilityElement(children: .combine)
     }
 }

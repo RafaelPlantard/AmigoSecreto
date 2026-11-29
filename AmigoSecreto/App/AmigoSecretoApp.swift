@@ -27,6 +27,7 @@ struct AmigoSecretoApp: App {
     var body: some Scene {
         WindowGroup {
             GroupsListView()
+                .tint(Theme.brandRed)
         }
         .modelContainer(container)
     }

@@ -26,10 +26,10 @@ struct GroupDetailView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Label(duplicateWarning, systemImage: "exclamationmark.bubble.fill")
                                 .font(.subheadline.weight(.medium))
-                                .foregroundStyle(Theme.gold)
+                                .foregroundStyle(Theme.ink)
                             if pendingDuplicate != nil {
                                 Button("Adicionar assim mesmo") { add(allowDuplicate: true) }
-                                    .buttonStyle(.festiveSecondary)
+                                    .secondaryAction()
                             }
                         }
                         .listRowBackground(Theme.card)
@@ -84,12 +84,9 @@ struct GroupDetailView: View {
                 }
             } header: {
                 Text("Participantes (\(group.participants.count))")
-                    .font(.headline)
-                    .fontDesign(.rounded)
-                    .foregroundStyle(Theme.pine)
-                    .textCase(nil)
             }
         }
+        .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .festiveBackground()
         .navigationTitle("\(group.emoji) \(group.name)")
@@ -103,11 +100,10 @@ struct GroupDetailView: View {
         .safeAreaInset(edge: .bottom) {
             if !isTyping {
             Button(action: { isDrawing = true }) {
-                Label(ctaTitle, systemImage: group.isDrawFinished ? "list.number" : "sparkles")
+                FullWidthLabel { Label(ctaTitle, systemImage: group.isDrawFinished ? "list.number" : "sparkles") }
             }
-            .buttonStyle(.festive)
+            .primaryAction()
             .disabled(!group.canDraw)
-            .padding(12)
             .floatingBar()
             .padding(.horizontal, Theme.margin)
             .padding(.bottom, 8)
@@ -153,11 +149,11 @@ struct GroupDetailView: View {
                 if value != pendingDuplicate { duplicateWarning = nil; pendingDuplicate = nil }
             }
             Button(action: { add() }) {
-                Image(systemName: "plus")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(Theme.card)
-                    .frame(width: 48, height: 48)
-                    .background(Theme.brandRed, in: .circle)
+                Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 34))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(Theme.brandRed)
+                    .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
             .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -230,10 +226,9 @@ private struct ParticipantRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AvatarView(participant: participant)
+            AvatarView(participant: participant, size: 36)
             Text(participant.name)
-                .font(.title3.weight(.medium))
-                .fontDesign(.rounded)
+                .font(.body)
                 .foregroundStyle(Theme.ink)
             Spacer(minLength: 0)
             if let position = participant.drawPosition {
