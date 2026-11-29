@@ -1,0 +1,9 @@
+# Certificates and profiles live in the private RafaelPlantard/SwiftYahCertificates repo,
+# shared with the other Swift Yah apps. URL and password come from the environment.
+git_url ENV["MATCH_GIT_URL"]
+storage_mode "git"
+type "appstore"
+app_identifier "io.swift-yah.AmigoSecreto"
+username ENV["APPLE_ID"]
+clone_branch_directly true
+shallow_clone true

@@ -90,11 +90,11 @@ struct DrawView: View {
 
     private var stage: some View {
         ZStack {
+            Color.clear
+                .glassCard(in: GiftTagShape())
+                .shadow(color: .black.opacity(0.06), radius: 16, y: 6)
             GiftTagShape()
-                .fill(Theme.card)
-                .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
-            GiftTagShape()
-                .strokeBorder(Theme.gold.opacity(ringPulse ? 0.9 : 0.25), lineWidth: ringPulse ? 3 : 1)
+                .strokeBorder(Theme.gold.opacity(ringPulse ? 0.9 : 0.0), lineWidth: ringPulse ? 3 : 1)
                 .scaleEffect(ringPulse ? 1.03 : 1)
             eyelet
             stageContent
@@ -196,8 +196,7 @@ struct DrawView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)
         .padding(.horizontal, 20)
-        .background(GiftTagShape().fill(Theme.card).shadow(color: .black.opacity(0.06), radius: 12, y: 4))
-        .overlay(GiftTagShape().strokeBorder(Theme.gold.opacity(0.25), lineWidth: 1))
+        .glassCard(in: GiftTagShape())
         .frame(maxWidth: 460)
         .accessibilityElement(children: .combine)
     }
