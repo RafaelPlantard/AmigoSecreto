@@ -2,10 +2,17 @@
 # Secrets come from the environment only: fastlane/.env locally (gitignored), CI secrets on GitHub.
 default_platform(:ios)
 
+# The iPhone Pro simulator with the newest iOS installed, so no version is pinned (fastlane on its own chose iOS 27.0 with 27.2 installed).
+def newest_iphone
+  device = FastlaneCore::DeviceManager.simulators("iOS").select { |d| d.name.match?(/\AiPhone \d+ Pro\z/) }
+                                      .max_by { |d| Gem::Version.new(d.os_version) }
+  device && "#{device.name} (#{device.os_version})"
+end
+
 platform :ios do
   desc "Run the unit tests"
   lane :test do
-    run_tests(project: "AmigoSecreto.xcodeproj", scheme: "AmigoSecreto", device: ENV["TEST_DEVICE"], output_types: "junit")
+    run_tests(project: "AmigoSecreto.xcodeproj", scheme: "AmigoSecreto", device: ENV["TEST_DEVICE"] || newest_iphone, output_types: "junit")
   end
 
   desc "Show what App Store Connect has for this app (versions and latest build)"
