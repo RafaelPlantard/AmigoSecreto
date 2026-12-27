@@ -37,7 +37,9 @@ jobs:
       build_number: ${{ steps.beta.outputs.build_number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+      - name: Select Xcode (version in .xcode-version)
+        run: sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app"
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           bundler-cache: true
       - name: Load the read-only deploy key for the certificates repo
@@ -71,7 +73,7 @@ jobs:
     environment: appstore
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           bundler-cache: true
       - name: fastlane promote
